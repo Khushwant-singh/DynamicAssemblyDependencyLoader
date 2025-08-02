@@ -5,27 +5,27 @@ using System.Runtime.Loader;
 
 class Program
 {
+
+    //Assembly A has been loaded
+    //Assembly B has reference of Assembly A. It will use already loaded assembly
+    //Assembly C is not loased but it is being being reffered by Assembly B. So when assembly B calls Assembly C, the Resolving event will be called, which will load the Assembly C.
     static void Main()
     {
         string localPluginDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "DynamicAssemblyDependencyLoader", "Plugins");
-
+        /*
         string fallbackPluginDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             "DynamicAssemblyDependencyLoader", "Plugins");
-        fallbackPluginDir = AppContext.BaseDirectory;
-
+        */
+        string fallbackPluginDir = AppContext.BaseDirectory;
         Directory.CreateDirectory(localPluginDir);
 
         var context = new PluginLoadContext(localPluginDir, fallbackPluginDir);
-
-        context.Resolving += (ctx, assemblyName) =>
-        {
-            Console.WriteLine($"Resolving event: {assemblyName.Name}");
-            return context.TryLoadFromPaths(assemblyName.Name);
-        };
-
+        context.Resolving += context.OnResolving;
+        
+        
         // Load AssemblyA explicitly
         Assembly assemblyA = context.TryLoadFromPaths("AssemblyA");
         if (assemblyA == null)
@@ -33,6 +33,7 @@ class Program
             Console.WriteLine("AssemblyA.dll not found in either location.");
             return;
         }
+        
 
         // Load AssemblyB explicitly
         Assembly assemblyB = context.TryLoadFromPaths("AssemblyB");
@@ -60,6 +61,11 @@ class PluginLoadContext : AssemblyLoadContext
         this.primaryPath = primaryPath;
         this.fallbackPath = fallbackPath;
     }
+    public Assembly? OnResolving(AssemblyLoadContext context, AssemblyName name)
+    {
+        Console.WriteLine($"[Resolving] Attempting to resolve: {name.Name}");
+        return TryLoadFromPaths(name.Name);
+    }
 
     protected override Assembly Load(AssemblyName assemblyName)
     {
@@ -70,7 +76,7 @@ class PluginLoadContext : AssemblyLoadContext
     public Assembly TryLoadFromPaths(string assemblyName)
     {
         string dllName = assemblyName + ".dll";
-
+        
         string localPath = Path.Combine(primaryPath, dllName);
         if (File.Exists(localPath))
         {
@@ -81,11 +87,11 @@ class PluginLoadContext : AssemblyLoadContext
         string fallback = Path.Combine(fallbackPath, dllName);
         if (File.Exists(fallback))
         {
-            Console.WriteLine($"Loading {dllName} from ProgramFiles: {fallback}");
+            Console.WriteLine($"Loading {dllName} from Baselocation: {fallback}");
             return LoadFromAssemblyPath(fallback);
         }
 
-        Console.WriteLine($"Could not find {dllName} in LocalAppData or ProgramFiles.");
+        Console.WriteLine($"Could not find {dllName} in LocalAppData or Baselocation.");
         return null;
     }
 }

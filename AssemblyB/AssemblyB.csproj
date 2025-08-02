@@ -1,9 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>AssemblyB</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AssemblyA\AssemblyA.csproj" />
+    <ProjectReference Include="..\AssemblyC\AssemblyC.csproj" />
   </ItemGroup>
 </Project>

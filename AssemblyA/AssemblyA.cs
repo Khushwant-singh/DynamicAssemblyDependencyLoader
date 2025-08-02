@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Reflection;
 
 namespace AssemblyA
 {
@@ -6,8 +8,11 @@ namespace AssemblyA
     {
         public void SayHello()
         {
-            Console.WriteLine("A Hello from AssemblyA!.");
-            Console.WriteLine("I have been updated");
+
+            Console.WriteLine("Hello from" + nameof(ClassA));
         }
+
+
+     
     }
 }
