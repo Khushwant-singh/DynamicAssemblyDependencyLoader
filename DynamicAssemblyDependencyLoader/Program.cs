@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DynamicAssemblyDependencyLoader;
+using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
@@ -27,7 +28,7 @@ class Program
         
         
         // Load AssemblyA explicitly
-        Assembly assemblyA = context.TryLoadFromPaths("AssemblyA");
+        Assembly assemblyA = context.LoadAssemblyByName("AssemblyA");
         if (assemblyA == null)
         {
             Console.WriteLine("AssemblyA.dll not found in either location.");
@@ -36,7 +37,7 @@ class Program
         
 
         // Load AssemblyB explicitly
-        Assembly assemblyB = context.TryLoadFromPaths("AssemblyB");
+        Assembly assemblyB = context.LoadAssemblyByName("AssemblyB");
         if (assemblyB == null)
         {
             Console.WriteLine("AssemblyB.dll not found in either location.");
@@ -50,12 +51,12 @@ class Program
     }
 }
 
-class PluginLoadContext : AssemblyLoadContext
+class PluginLoadContext2 : AssemblyLoadContext
 {
     private readonly string primaryPath;
     private readonly string fallbackPath;
 
-    public PluginLoadContext(string primaryPath, string fallbackPath)
+    public PluginLoadContext2(string primaryPath, string fallbackPath)
         : base(isCollectible: false)
     {
         this.primaryPath = primaryPath;
@@ -64,7 +65,7 @@ class PluginLoadContext : AssemblyLoadContext
     public Assembly? OnResolving(AssemblyLoadContext context, AssemblyName name)
     {
         Console.WriteLine($"[Resolving] Attempting to resolve: {name.Name}");
-        return TryLoadFromPaths(name.Name);
+        return LoadAssemblyByName(name.Name);
     }
 
     protected override Assembly Load(AssemblyName assemblyName)
@@ -73,10 +74,10 @@ class PluginLoadContext : AssemblyLoadContext
         return null;
     }
 
-    public Assembly TryLoadFromPaths(string assemblyName)
+    public Assembly LoadAssemblyByName(string assemblyName)
     {
         string dllName = assemblyName + ".dll";
-        
+        Console.WriteLine("try to load " + dllName);
         string localPath = Path.Combine(primaryPath, dllName);
         if (File.Exists(localPath))
         {
